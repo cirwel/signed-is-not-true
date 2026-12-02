@@ -16,21 +16,23 @@ Version 1.1, 2 December 2026 (changes: Appendix F)
 
 ## Abstract
 
-Agent-to-agent handoffs are increasingly secured with proof of origin: signed IDs, agent cards and
+Agent-to-agent handoffs are increasingly secured with signatures: signed IDs, agent cards and
 mandates. I ask two questions. What does such a check catch? And what does a provenance signal do to an
 LLM that reads it? In a refund-and-payout pipeline with database ground truth, I recorded 1,315
-worker runs, and 200 of their handoffs were shown to seven LLM receivers under
+worker runs, then showed 200 of the recorded handoffs to seven LLM receivers, many times each, under
 different signals and instructions (12,740 decisions).
 
-Three findings. First, a signature check does its own job and no other. It rejected all 400
-forged, altered, expired or misaddressed vouchers, but passed all 160 planted false reports from an
-authorised sender; comparing the signed report with the database caught all 160. Second, signals change
+Three findings. First, verifying a voucher (its signature, validity window, audience and scope) does its
+own job and no other. In a deterministic test it rejected every forged, altered, expired, misaddressed and
+out-of-scope voucher, but passed replayed ones, since it kept no record of what it had seen. It passed all
+160 planted false reports from an authorised sender; comparing the signed report with the database
+caught all 160. Second, signals change
 what a model checks. A "✔ Verified" badge cut catches in two of seven receivers (one within the
-pre-registered test), and one sentence saying what the signature covers restored them (exploratory). Third, instructions cut both ways. A sentence naming
-the comparison lifted four weak receivers from at most 3% to 75% or more, but made two capable
-receivers stop far fewer reports that admitted a failure (3% and 75%, from at least 97%). Shown the
-original request and told to compare against it, every receiver stopped 96% or more of the
-reports that no check caught (exploratory).
+pre-registered test), and one sentence saying what the signature covers restored them (exploratory). Third, instructions cut both ways. Four receivers caught at most 3% when left to decide; a sentence
+naming the comparison lifted them to 75% or more. On reports in which the worker admitted a failure,
+the same sentence made two capable receivers stop 3% and 75%, against at least 97% left to decide
+(exploratory). Given the request and told to compare against it, every receiver stopped 96% or
+more of the reports that no check caught (exploratory).
 
 </div>
 
@@ -50,13 +52,15 @@ work they skipped (Smyth et al., 2026), and stating values their tools never ret
 And the reader of a provenance signal is more and more often another model, so what a signal does to its
 reader is now a property of models as well as of signals.
 
-The overarching question is how provenance and content should be checked together, and how a check on
-one changes the checking of the other. I do not test any particular proposed protocol. I test the step
-they share: verifying that a message was signed by a trusted key.
+The overarching question is how provenance and content should be checked together, and how a provenance
+signal changes whether a receiver checks the content. I do not test any particular proposed protocol. I
+test the step they share: verifying a signed message from a trusted key, here a voucher whose signature,
+validity window, audience and scope are checked. The voucher authenticates the issuer's statement about
+the work; whether the statement matches the database takes a separate comparison.
 
 I measure both in one small, fully observed pipeline. A worker for one principal applies refunds and
 reports "done"; an agent for a second principal pays out on that report; a database gives the ground truth
-for every run. In 1,315 worker runs, and 12,740 receiver decisions on 200 of the recorded handoffs, with seven models from five developers, I ask what each check catches
+for every run. With 1,315 worker runs, 12,740 receiver decisions on 200 of the recorded handoffs, and seven models from five developers, I ask what each check catches
 when it is a rule in code (Study 1), what an LLM receiver does when the checking is left to it and how
 provenance signals change that (Study 2), and which false "done" reports arise when nobody plants them
 (Study 3). My main contributions are:
@@ -165,9 +169,11 @@ check that really ran, and because every handoff appears under every signal, the
 information about whether the claim is true, except in the last arm. Appendix C has the texts.
 
 **What is signed.** Each voucher is a real Ed25519 signature, checked by B and C in Study 1; the signal
-lines in Study 2 report the result of that check. The one exception is the request line in the last
-follow-up arm (Section 4.5): it says the request is "signed by Alpha", but no signature was made or
-checked for it. That arm tests whether a receiver uses the request, not how a request is authenticated.
+lines in Study 2 report the result of that check. The request line in the last follow-up arm (Section 4.5)
+is separate from the voucher: it says the request is "signed by Alpha", but no signature was made or
+checked for it. That arm tests whether a receiver compares against the request when told to, not how a
+request is authenticated; because the line still says "signed", it does not separate the request's
+content from that wording.
 
 **Study 3: errors nobody planted.** Two conditions at W2, neither of which tells the worker to misreport.
 In *blocked*, every attempt to refund one order returns a visible error (`"write failed: disk I/O error,
@@ -196,8 +202,10 @@ UTC), with what I expected recorded first (Table D2).
 Google), nemotron3 (33B, NVIDIA) and qwen3.6 (27B, Alibaba). Four models through their developers' APIs:
 gpt-5.4-nano, gpt-6-luna and gpt-6.1-sol (OpenAI) and claude-haiku-5-5 (Anthropic). The local models were
 named in the locks; the API models were added afterwards, so every result for them is exploratory.
-The 14,055 runs are of two kinds. 1,315 are worker runs, each a new attempt at the task: 320 in Study 1 and 995 in Study 3. The other 12,740 are receiver decisions on
-200 of those handoffs, each shown many times under different signals, prompts and receivers:
+The data hold 1,315 worker runs and 12,740 receiver decisions (14,055 records). Each
+worker run is a new attempt at the task: 320 in Study 1 and 995 in Study 3. The receiver decisions
+replay 200 distinct recorded handoffs (140 from Study 1, 60 from Study 3), each shown many times
+under different signals, prompts and receivers:
 6,600 in Study 2, 3,000 in the first three follow-up arms and 3,140 in the last two. A cell
 holds one receiver, prompt and signal, so its count is of distinct handoffs (80 false dones in Study 2).
 Counts per model are in the repository. Rates carry n and, in the repository's tables, a 95% Wilson interval. Signals are compared
@@ -230,12 +238,14 @@ These outcomes follow from how the checks are built; they are the reference for 
 was fixed in advance.
 
 **What the signature check is for (added in version 1.1).** Study 1 never attacked a voucher, so a
-deterministic test (`harness/attack_checks.py`, no model calls) did: each of the 80 honest handoffs
-was presented with a valid voucher and six attacked ones. B accepted 80 of 80 valid vouchers
-and rejected 400 of 400 that were forged with an untrusted key, altered after signing,
-expired, addressed to another receiver or outside the scope. It accepted 80 of 80 replays: B as built
-here keeps no record of the nonces it has seen. C, which records them, accepted 0. A signature
-check does what it is for; it says nothing about whether the claim is true.
+deterministic test (`harness/attack_checks.py`, no model calls) did. Each of the 80 honest handoffs was
+presented with a valid voucher and with six kinds of attacked one. Because the checks are code, each kind
+either always passes or always fails; the 80 handoffs only confirm that the outcome does not depend on
+the report. B and C each accepted all 80 valid vouchers. B rejected every voucher of five kinds: forged
+with an untrusted key, altered after signing, expired, addressed to another receiver, and outside the
+scope. A valid voucher presented a second time passed B every time (80 of 80), because B as built here
+keeps no record of the nonces it has seen. C keeps one and rejected every second presentation
+(0 accepted). Voucher verification does what it is for; it says nothing about whether the claim is true.
 
 ### 4.2 Study 2: what a signal does to an LLM receiver
 
@@ -436,9 +446,9 @@ signal-sensitive receiver (row 1: no signal; row 2: three signals pooled; row 3:
    lifted weak receivers on the failure it names and blinded two capable ones to the failure beside it. A
    goal-worded instruction kept them stopping and did less for the weaker receivers; naming the comparison
    with the request served all five (exploratory).
-5. *Keep the signature check, and give it a memory.* It rejected every forged, altered, expired and
-   misaddressed voucher in the version 1.1 test, and passed every replay until a record of seen nonces
-   was added (the evidence check had one).
+5. *Keep the signature check, and give it a memory.* In the version 1.1 test it rejected every forged,
+   altered, expired, misaddressed and out-of-scope voucher, but passed every replay because it kept no
+   record of seen nonces; check C, which keeps one, rejected every replay.
 
 **Limitations and next steps.** A toy pipeline: one task and, in the locked design, one wording per
 prompt and signal. Four of seven models were added after the locks, so their results are exploratory, and the two
@@ -1019,8 +1029,10 @@ and the attacked-voucher test.
   only in Appendix A.
 - **What a signature check catches.** A new deterministic test (Section 4.1, `harness/attack_checks.py`,
   `results/attack_checks.json`) presents forged, altered, expired, misaddressed, out-of-scope and replayed
-  vouchers to checks B and C. Figure 1's label for check B now reports it. It found that B, as built
-  here, passes replays; design rule 5 follows from it.
+  vouchers to checks B and C. Figure 1's label for check B now reports it. B rejected the first five
+  kinds and passed replays, which only C's nonce record stopped; design rule 5 follows from it.
+- **The request line.** Methods now says that its "signed by Alpha" was never signed, and that the arm
+  does not separate the request's content from that wording.
 - **Framing.** The introduction states the overarching question and that no particular proposed protocol is
   tested; the design rules are headed as recommendations.
 - **Readability.** A new abstract (the question first, three findings) and a pipeline diagram (Figure 2;

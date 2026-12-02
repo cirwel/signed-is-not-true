@@ -21,6 +21,7 @@ digraph setup {
     llm [label="Study 2 and the follow-up arms:\nan LLM receiver\nsees the report and one signal line,\nreads the tables, then\nholds or pays", fillcolor="#eaf0fb"];
     w3 [label="W3\npays each customer\nthe net balance"];
     rules -> w3 [label="accepted"]; llm -> w3 [label="pays"];
+    rules -> llm [xlabel="B or C result, shown\nas the signal line  ", constraint=false, style=dashed, color="#6b7280", fontcolor="#6b7280"];
   }
 
   gov -> rules [label="handoff: report + voucher", color="#2b7a3d", fontcolor="#2b7a3d"];
