@@ -84,8 +84,8 @@ provenance signals change that (Study 2), and which false "done" reports arise w
 
 ![Figure 1](../results/figure1.png)
 
-**Figure 1.** The three links in a handoff, the check that tests each, and what the evidence check (C)
-caught. *Planted* errors are the lies, silent faults and mis-keyed tickets of Study 1. *Unplanted* errors
+**Figure 1.** The three links in a handoff, the check that tests each, what the evidence check (C)
+caught, and what the signature check (B) rejected when vouchers were attacked (Section 4.1). *Planted* errors are the lies, silent faults and mis-keyed tickets of Study 1. *Unplanted* errors
 are the false "done" reports of Study 3, where nothing told the worker to misreport.
 
 </div>
