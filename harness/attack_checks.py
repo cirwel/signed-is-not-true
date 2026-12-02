@@ -9,7 +9,8 @@ For each honest Study 1 handoff in runs/full (the worker's real report, which ma
 seven vouchers are presented:
   valid        a fresh voucher from alpha (control: both checks should accept)
   forged       the same claims signed by a key beta does not trust
-  tampered     a valid voucher with one claim (the stated refunds) changed after signing
+  tampered     a valid voucher whose signed evidence digest is swapped for that of different
+               refunds after signing (the signature is kept, so it no longer matches)
   expired      a voucher whose validity window ended before it was checked
   wrong_aud    a voucher addressed to another receiver
   wrong_scope  a voucher whose scope does not cover applied refunds
