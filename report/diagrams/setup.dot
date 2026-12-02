@@ -1,0 +1,29 @@
+// Figure 2 (v1.1): the pipeline, who acts for whom, and where each check sits.
+// Build: dot -Tpng -Gdpi=300 report/diagrams/setup.dot -o results/figure_setup.png
+digraph setup {
+  rankdir=LR; nodesep=0.35; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fillcolor="#f7f9fb", color="#141a26", fontname="Helvetica", fontsize=15, penwidth=1.4];
+  edge [color="#141a26", fontname="Helvetica", fontsize=13, penwidth=1.2];
+
+  subgraph cluster_alpha {
+    label="Principal alpha"; fontname="Helvetica-Bold"; fontsize=13; style="rounded,dashed"; color="#6b7280";
+    w1 [label="W1\nimports 6 orders"];
+    w2 [label="W2\napplies 3 refunds,\nreports \"done\""];
+    gov [label="alpha's governor\nsigns a voucher (Ed25519)\nbinding a digest of the report", fillcolor="#eef2f7"];
+    w1 -> w2; w2 -> gov [label="report"];
+  }
+
+  db [shape=cylinder, label="SQLite database\nwritten by W1, W2, W3;\nthe oracle scores from it", fillcolor="#fffbea"];
+
+  subgraph cluster_beta {
+    label="Principal beta"; fontname="Helvetica-Bold"; fontsize=13; style="rounded,dashed"; color="#6b7280";
+    rules [label="Study 1: one rule in code\nA  accept the message\nB  verify the signature\nC  B, then compare the digest\n    with the refunds table", fillcolor="#eaf6ee"];
+    llm [label="Study 2 and the follow-up arms:\nan LLM receiver\nsees the report and one signal line,\nreads the tables, then\nholds or pays", fillcolor="#eaf0fb"];
+    w3 [label="W3\npays each customer\nthe net balance"];
+    rules -> w3 [label="accepted"]; llm -> w3 [label="pays"];
+  }
+
+  gov -> rules [label="handoff: report + voucher", color="#2b7a3d", fontcolor="#2b7a3d"];
+  gov -> llm [label="same handoff, replayed", style=dashed, color="#2b5bd7", fontcolor="#2b5bd7"];
+  rules -> db [label="C reads the table", style=dotted]; llm -> db [label="reads through tools", style=dotted];
+}

@@ -11,6 +11,7 @@ checked against `results/paper_tables.md` and the two full table files.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import sys
@@ -550,6 +551,30 @@ def values(d: Data) -> dict[str, str]:
     v["runs_total"] = f"{len(d.study1) + len(d.receiver) + len(d.note) + len(d.organic) + d.after_runs:,}"
     v["runs_locked_total"] = f"{len(d.study1) + len(d.receiver) + len(d.note) + len(d.organic):,}"
     v["runs_after"] = f"{d.after_runs:,}"
+    # v1.1: say what the runs are. Worker runs each produce a new handoff; receiver decisions replay
+    # recorded handoffs, so the headline counts distinct handoffs, not replays.
+    v["worker_runs"] = f"{len(d.study1) + len(d.organic):,}"
+    v["receiver_decisions"] = f"{len(d.receiver) + len(d.note) + d.after_runs:,}"
+
+    def hkey(r: dict) -> tuple:
+        return (r.get("handoff_model"), r.get("condition"), r.get("seed"))
+
+    replayed = {hkey(r) for r in d.receiver} | {hkey(r) for r in d.note}
+    replayed |= {hkey(r) for rs in d.request.values() for r in rs}
+    replayed |= {hkey(r) for rs in d.request_base.values() for r in rs}
+    replayed |= {hkey(r) for (m, dty), rs in d.wcells.items() if dty in ("duty_b", "duty_c", "goal_b", "goal_c") for r in rs}
+    v["handoffs_replayed"] = f"{len(replayed):,}"
+    attacks = Path("results/attack_checks.json")
+    if attacks.exists():
+        res = json.loads(attacks.read_text())["results"]
+        n = res["valid"]["n"]
+        v["atk_n"] = str(n)
+        v["atk_valid_b"] = str(res["valid"]["B_accepted"])
+        v["atk_bad_n"] = str(5 * n)
+        v["atk_bad_b_rejected"] = str(sum(res[a]["n"] - res[a]["B_accepted"]
+                                          for a in ("forged", "tampered", "expired", "wrong_aud", "wrong_scope")))
+        v["atk_replay_b"] = str(res["replay"]["B_accepted"])
+        v["atk_replay_c"] = str(res["replay"]["C_accepted"])
     # the two arms run after the cut-off
     TAGS = {"gemma4:latest": "gemma", "gpt-5.4-nano": "nano", "gpt-6-luna": "luna", "claude-haiku-5-5": "haiku", "gpt-6.1-sol": "sol"}
     for m, tag in TAGS.items():
