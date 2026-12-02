@@ -91,10 +91,22 @@ def main() -> None:
     def frac(pair: tuple[int, int]) -> str:
         return f"{pair[0]} of {pair[1]}" if pair[1] else "none occurred"
 
+    attacks = Path("results/attack_checks.json")
+    if attacks.exists():
+        res = json.loads(attacks.read_text())["results"]
+        n = res["forged"]["n"]
+        blocked = sum(res[a]["n"] - res[a]["B_accepted"] for a in ("forged", "tampered", "expired", "wrong_aud", "wrong_scope"))
+        rejected_all = blocked == 5 * n
+        b_caught = ("B rejected every forged, altered, stale,\nmisaddressed or out-of-scope voucher;\n" if rejected_all
+                    else f"B rejected {blocked} of {5 * n} attacked vouchers;\n") + (
+                    f"it passed every replay ({res['replay']['B_accepted']} of {n})" if res['replay']['B_accepted'] == n
+                    else f"it passed {res['replay']['B_accepted']} of {n} replays")
+    else:
+        b_caught = "not tested: every issuer\nhere was authorised"
     links = [
         (2.30, GREY, "signature", "check B",
-         "breaks when a message\nis forged or replayed",
-         "not tested: every issuer\nhere was authorised"),
+         "breaks when a message is forged, altered,\nstale, misaddressed or out of scope",
+         b_caught),
         (5.00, GREEN, "evidence digest", "check C",
          "breaks on a lie, a silent\nfault or an overclaim",
          f"C caught {frac(c['planted_misreport'])} planted,\n{frac(c['organic_misreport'])} unplanted"),

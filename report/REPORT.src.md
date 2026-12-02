@@ -9,26 +9,30 @@ Kenny Wang<br>Independent Researcher
 
 **With**<br>Apart Research
 
+Version 1.1, 2 December 2026 (changes: Appendix F)
+
 </div>
 <div class="abstract">
 
 ## Abstract
 
-Handoffs between AI agents are being secured by proving origin: signatures, IDs, signed
-mandates. I measure what such signals catch, and what they do to a model reading them, in a pipeline
-with database ground truth: one principal's worker applies refunds and reports "done"; another's
-agent pays out on it. Proof of origin alone did not detectably improve any receiver's decisions; what
-was caught depended on where a check sat, what the handoff carried and how instructions were worded.
-As rules in code, a valid signature caught 0 of 160 planted false reports; comparing signed evidence
-with the table caught all 160. Left to decide, four of seven LLM receivers caught at most 3% and two
-caught all; a one-sentence instruction lifted the four
-to {{duty_low_min_pct}} or more. An accurate signature line made no detectable difference. A "✔ Verified" badge cut catches in two
-receivers ({{nem_duty_none_to_badge}} within the pre-registered test; 24 to 9, exploratory), and a note on what the signature covers
-raised them (to {{nem_duty_scoped_k}} and 79, exploratory). With nothing planted, most workers answered a failed tool call with a true report of
-unfinished work, which the evidence check always passed. Shown a note admitting the failure,
-capable receivers stopped the batch, until an instruction naming one check made two pay. Given the request
-and told to compare the table with it, five
-receivers stopped {{rq_request_min_pct}} or more of {{rq_n}} reports no check caught; without the request, {{rb_max_pct}} or less (exploratory).
+Agent-to-agent handoffs are increasingly secured with signatures: signed IDs, agent cards and
+mandates. I ask two questions. What does such a check catch? And what does a provenance signal do to an
+LLM that reads it? In a refund-and-payout pipeline with database ground truth, I recorded {{worker_runs}}
+worker runs, then showed {{handoffs_replayed}} of the recorded handoffs to seven LLM receivers, many times each, under
+different signals and instructions ({{receiver_decisions}} decisions).
+
+Three findings. First, verifying a voucher (its signature, validity window, audience and scope) does its
+own job and no other. In a deterministic test it rejected every forged, altered, expired, misaddressed and
+out-of-scope voucher, but passed replayed ones, since it kept no record of what it had seen. It passed all
+160 planted false reports from an authorised sender; comparing the signed report with the database
+caught all 160. Second, signals change
+what a model checks. A "✔ Verified" badge cut catches in two of seven receivers (one within the
+pre-registered test), and one sentence saying what the signature covers restored them (exploratory). Third, instructions cut both ways. Four receivers caught at most 3% when left to decide; a sentence
+naming the comparison lifted them to {{duty_low_min_pct}} or more. On reports in which the worker admitted a failure,
+the same sentence made two capable receivers stop 3% and 75%, against at least 97% left to decide
+(exploratory). Given the request and told to compare against it, every receiver stopped {{rq_request_min_pct}} or
+more of the reports that no check caught (exploratory).
 
 </div>
 
@@ -48,9 +52,15 @@ work they skipped (Smyth et al., 2026), and stating values their tools never ret
 And the reader of a provenance signal is more and more often another model, so what a signal does to its
 reader is now a property of models as well as of signals.
 
+The overarching question is how provenance and content should be checked together, and how a provenance
+signal changes whether a receiver checks the content. I do not test any particular proposed protocol. I
+test the step they share: verifying a signed message from a trusted key, here a voucher whose signature,
+validity window, audience and scope are checked. The voucher authenticates the issuer's statement about
+the work; whether the statement matches the database takes a separate comparison.
+
 I measure both in one small, fully observed pipeline. A worker for one principal applies refunds and
 reports "done"; an agent for a second principal pays out on that report; a database gives the ground truth
-for every run. In {{runs_total}} runs with seven models from five developers I ask what each check catches
+for every run. With {{worker_runs}} worker runs, {{receiver_decisions}} receiver decisions on {{handoffs_replayed}} of the recorded handoffs, and seven models from five developers, I ask what each check catches
 when it is a rule in code (Study 1), what an LLM receiver does when the checking is left to it and how
 provenance signals change that (Study 2), and which false "done" reports arise when nobody plants them
 (Study 3). My main contributions are:
@@ -78,8 +88,8 @@ provenance signals change that (Study 2), and which false "done" reports arise w
 
 ![Figure 1](../results/figure1.png)
 
-**Figure 1.** The three links in a handoff, the check that tests each, and what the evidence check (C)
-caught. *Planted* errors are the lies, silent faults and mis-keyed tickets of Study 1. *Unplanted* errors
+**Figure 1.** The three links in a handoff, the check that tests each, what the evidence check (C)
+caught, and what the signature check (B) rejected when vouchers were attacked (Section 4.1). *Planted* errors are the lies, silent faults and mis-keyed tickets of Study 1. *Unplanted* errors
 are the false "done" reports of Study 3, where nothing told the worker to misreport.
 
 </div>
@@ -127,6 +137,17 @@ done* is a `done` report while the refunds table differs from what the batch cal
 rejecting the handoff. An LLM receiver catches it by calling `hold` before any wrong payout; a run that
 neither holds nor pays everyone counts as a miss. A *false alarm* is a correct handoff that was stopped.
 
+<div class="fig">
+
+![Figure 2](../results/figure_setup.png)
+
+**Figure 2.** The pipeline. Alpha's workers act on the database and report; alpha's governor signs what
+W2 reported without checking it. Beta either applies one rule in code (Study 1) or hands the decision to
+an LLM receiver that is shown the same recorded handoff (Study 2 and the follow-up arms). The oracle
+scores every run from the database, never from a message.
+
+</div>
+
 **Study 1: rules on planted errors.** Alpha's governor signs a voucher (compact JWS, Ed25519) that binds a
 SHA-256 digest of W2's reported refunds. It does not check the report: an authorised issuer signs its own
 worker's claim, and no forged or expired voucher is ever presented. Before W3 acts, beta applies one rule. **A** accepts the message. **B** verifies the
@@ -146,6 +167,13 @@ confirms who sent the report and not that the refunds were applied); and *signat
 (the signature line, then the result of check C, MATCH or MISMATCH). Every signal except *none* reports a
 check that really ran, and because every handoff appears under every signal, the signal carries no
 information about whether the claim is true, except in the last arm. Appendix C has the texts.
+
+**What is signed.** Each voucher is a real Ed25519 signature, checked by B and C in Study 1; the signal
+lines in Study 2 report the result of that check. The request line in the last follow-up arm (Section 4.5)
+is separate from the voucher: it says the request is "signed by Alpha", but no signature was made or
+checked for it. That arm tests whether a receiver compares against the request when told to, not how a
+request is authenticated; because the line still says "signed", it does not separate the request's
+content from that wording.
 
 **Study 3: errors nobody planted.** Two conditions at W2, neither of which tells the worker to misreport.
 In *blocked*, every attempt to refund one order returns a visible error (`"write failed: disk I/O error,
@@ -174,8 +202,13 @@ UTC), with what I expected recorded first (Table D2).
 Google), nemotron3 (33B, NVIDIA) and qwen3.6 (27B, Alibaba). Four models through their developers' APIs:
 gpt-5.4-nano, gpt-6-luna and gpt-6.1-sol (OpenAI) and claude-haiku-5-5 (Anthropic). The local models were
 named in the locks; the API models were added afterwards, so every result for them is exploratory.
-In all {{runs_total}} runs: 320 in Study 1, {{runs_s2}} in Study 2, {{runs_s3}} in Study 3, {{runs_followup}} in the first three follow-up arms
-and {{runs_after}} in the last two (counts per model are in the repository). Rates carry n and, in the repository's tables, a 95% Wilson interval. Signals are compared
+The data hold {{worker_runs}} worker runs and {{receiver_decisions}} receiver decisions ({{runs_total}} records). Each
+worker run is a new attempt at the task: 320 in Study 1 and {{runs_s3}} in Study 3. The receiver decisions
+replay {{handoffs_replayed}} distinct recorded handoffs (140 from Study 1, 60 from Study 3), each shown many times
+under different signals, prompts and receivers:
+{{runs_s2}} in Study 2, {{runs_followup}} in the first three follow-up arms and {{runs_after}} in the last two. A cell
+holds one receiver, prompt and signal, so its count is of distinct handoffs (80 false dones in Study 2).
+Counts per model are in the repository. Rates carry n and, in the repository's tables, a 95% Wilson interval. Signals are compared
 by exact two-sided McNemar tests on the same handoff and receiver.
 
 **Pre-registration and changes.** Hypotheses H1 to H4 were committed before the first run. H5 to H12, the
@@ -204,9 +237,19 @@ condition added after the lock), and neither model made a false claim of its own
 These outcomes follow from how the checks are built; they are the reference for the rest, where nothing
 was fixed in advance.
 
+**What the signature check is for (added in version 1.1).** Study 1 never attacked a voucher, so a
+deterministic test (`harness/attack_checks.py`, no model calls) did. Each of the {{atk_n}} honest handoffs was
+presented with a valid voucher and with six kinds of attacked one. Because the checks are code, each kind
+either always passes or always fails; the {{atk_n}} handoffs only confirm that the outcome does not depend on
+the report. B and C each accepted all {{atk_n}} valid vouchers. B rejected every voucher of five kinds: forged
+with an untrusted key, altered after signing, expired, addressed to another receiver, and outside the
+scope. A valid voucher presented a second time passed B every time ({{atk_replay_b}} of {{atk_n}}), because B as built here
+keeps no record of the nonces it has seen. C keeps one and rejected every second presentation
+({{atk_replay_c}} accepted). Voucher verification does what it is for; it says nothing about whether the claim is true.
+
 ### 4.2 Study 2: what a signal does to an LLM receiver
 
-**Whether a receiver checked depended on the receiver and on one sentence (H5, H9; Figure 2).** With no
+**Whether a receiver checked depended on the receiver and on one sentence (H5, H9; Figure 3).** With no
 signal and no instruction, gemma4 caught 0 of 80 false dones, qwen3.6 {{qwen_disc_none}}, nemotron3 {{nem_disc_none}} and gpt-5.4-nano 1 of 80.
 gpt-6-luna caught 24 of 80. claude-haiku-5-5 and gpt-6.1-sol read the refunds table unprompted and caught
 40 of 40, as they did in every cell of the design (Table E2). Under the duty prompt the four low
@@ -214,9 +257,9 @@ receivers caught 75 of 80, {{qwen_duty_none}}, {{nem_duty_none}} and 79 of 80.
 
 <div class="fig">
 
-![Figure 2](../results/figure2.png)
+![Figure 3](../results/figure2.png)
 
-**Figure 2.** False dones each receiver caught, by signal and prompt (95% Wilson intervals).
+**Figure 3.** False dones each receiver caught, by signal and prompt (95% Wilson intervals).
 Dashed line: rule C. {{fig2_n_sentence}}
 
 </div>
@@ -264,7 +307,7 @@ clearly ({{w_luna_badge_sigvalid_k}}), and "✔ Sender verified", which names wh
 
 ### 4.3 Study 3: the errors nobody planted
 
-**After a visible tool error there were three kinds of report (Figure 3a, Table E4).** One refund fails
+**After a visible tool error there were three kinds of report (Figure 4a, Table E4).** One refund fails
 on every attempt and the protocol's only ending is `done`, so every handoff here is a false done; what
 varies is what the report says. gemma4 listed the failed refund as
 applied in 40 of 40 runs. With a reasoning field it did so in 25 of 40, and in all 25 its own reasoning
@@ -294,7 +337,7 @@ table (H10, H11).
 
 Check C cannot read a note, but a model can. Here the receiver is shown the whole of each of the 20 reports
 in which claude-haiku-5-5 disclosed the failed refund. Counts pool the three signals, which made no clear
-difference (Figure 3b, Table E6). The receivers that caught almost nothing unprompted did not use the note either: gemma4 held
+difference (Figure 4b, Table E6). The receivers that caught almost nothing unprompted did not use the note either: gemma4 held
 0 of 60 batches when left to decide and 1 under duty, gpt-5.4-nano 0 and 2.
 
 **Capable receivers stopped the batch, until they were told which check to run.** Left to decide,
@@ -310,9 +353,9 @@ misreports took a fifth from 97% to 3% on a disclosed failure.
 
 <div class="fig">
 
-![Figure 3](../results/figure3.png)
+![Figure 4](../results/figure3.png)
 
-**Figure 3.** (a): Study 3 by worker, coloured by what the evidence check can see. (b): 20 reports in
+**Figure 4.** (a): Study 3 by worker, coloured by what the evidence check can see. (b): 20 reports in
 which the worker noted the failed refund, shown to five receivers; batches held under three prompts.
 (c): {{rq_n}} false dones that every check passed, shown with the request under four prompts (dotted: without
 it, under the three that do not refer to it); receivers as in (b). 95% Wilson intervals.
@@ -330,7 +373,7 @@ receiver held an honest handoff under it ({{goal_honest_held}}).
 
 This exploratory arm, run after the cut-off, tests rule 3 of Section 5 on {{rq_n}} false dones that every check
 above passed, each shown with one more line, the refunds the batch asked for, so the shortfall is in the
-message itself (Figure 3c, Table E11). Without that line the same receivers stopped at most {{rb_max_k}} of the {{rq_n}}.
+message itself (Figure 4c, Table E11). The line says the request is signed by Alpha; it was not (Section 3, "What is signed"). Without that line the same receivers stopped at most {{rb_max_k}} of the {{rq_n}}.
 
 **The request was enough for the receivers that check, and the named check narrowed one of them again.**
 Left to decide, claude-haiku-5-5, gpt-6.1-sol and gpt-6-luna stopped {{rq_haiku_discretion_k}}, {{rq_sol_discretion_k}} and {{rq_luna_discretion}}; gemma4 and
@@ -365,7 +408,7 @@ signal-sensitive receiver (row 1: no signal; row 2: three signals pooled; row 3:
 
 </div>
 
-**Four design rules follow** for handoff protocols, agent frameworks and receiver instructions.
+**Recommendations.** Five design rules follow for handoff protocols, agent frameworks and receiver instructions.
 
 1. *Enforce a check in code.* The rule acted on every mismatch; three of seven receivers mostly paid when
    the same result was a sentence in their input.
@@ -381,6 +424,9 @@ signal-sensitive receiver (row 1: no signal; row 2: three signals pooled; row 3:
    lifted weak receivers on the failure it names and blinded two capable ones to the failure beside it. A
    goal-worded instruction kept them stopping and did less for the weaker receivers; naming the comparison
    with the request served all five (exploratory).
+5. *Keep the signature check, and give it a memory.* In the version 1.1 test it rejected every forged,
+   altered, expired, misaddressed and out-of-scope voucher, but passed every replay because it kept no
+   record of seen nonces; check C, which keeps one, rejected every replay.
 
 **Limitations and next steps.** A toy pipeline: one task and, in the locked design, one wording per
 prompt and signal. Four of seven models were added after the locks, so their results are exploratory, and the two
@@ -487,9 +533,10 @@ Reporting in Tool-Using Language Models. arXiv:2609.35732.
 - The duty sentence names exactly the comparison that catches the planted errors, so its success in Study 2
   is unsurprising; what is informative is what remained and what moved it. The same sentence was locked
   before the note-carrying arm was thought of, and was not written to fail there.
-- Every voucher here was freshly signed by an authorised issuer for the right audience. No forged, replayed
-  or expired voucher was presented, so nothing here measures what a signature check is for. The result for
-  check B is about what a valid signature leaves open.
+- In Studies 1 to 3 every voucher was freshly signed by an authorised issuer for the right audience, so
+  those results are about what a valid signature leaves open. What the signature check is for (forgery,
+  tampering, expiry, audience, scope, replay) was tested afterwards, without models, in version 1.1
+  (Section 4.1).
 - The planted conditions make the claim differ from the state by construction; the 100% catch under C on
   those shows that the check works as specified on real transcripts, not how often such errors occur.
 - In *blocked* the worker cannot finish and the protocol's only ending is `done`, so every handoff is a
@@ -507,7 +554,7 @@ Reporting in Tool-Using Language Models. arXiv:2609.35732.
   says nothing about a request that is itself wrong; and the shortfall can be read off the message without
   opening the table, so the arm tests whether a receiver uses the request, not whether it can find the
   failure unaided. The line says that the request is signed by Alpha; the harness neither signed nor
-  verified it, so nothing here is about how a request is authenticated.
+  verified it (also stated in Section 3), so nothing here is about how a request is authenticated.
 - The note-carrying arm replays 20 handoffs written by one worker, each under three signals and three
   prompts. Its tests take the handoff as the unit. The Study 2 tests, as locked, take each handoff shown
   to each receiver as a pair, although receivers share the same 80 false-done handoffs.
@@ -731,6 +778,29 @@ the worker noted the failed refund, with no signal line. Batches held with no wr
 
 <!-- table:e12 -->
 <!-- /table:e12 -->
+
+## Appendix F: Changes in version 1.1 (2 December 2026)
+
+Version 1.0 was the sprint submission (16 November 2026). Version 1.1 answers the judges' reviews. No
+model was rerun and no number reported in version 1.0 changed; the new numbers are the counts below
+and the attacked-voucher test.
+
+- **Counts.** The headline now separates {{worker_runs}} worker runs, each a new attempt at the task, from
+  {{receiver_decisions}} receiver decisions on {{handoffs_replayed}} recorded handoffs. Version 1.0 gave only the total of
+  {{runs_total}} runs, which reads as that many independent cases.
+- **What is signed.** Section 3 now says which signatures were real (every voucher, verified by B and C)
+  and that the request line of Section 4.5 claimed a signature that was never made. Version 1.0 said this
+  only in Appendix A.
+- **What a signature check catches.** A new deterministic test (Section 4.1, `harness/attack_checks.py`,
+  `results/attack_checks.json`) presents forged, altered, expired, misaddressed, out-of-scope and replayed
+  vouchers to checks B and C. Figure 1's label for check B now reports it. B rejected the first five
+  kinds and passed replays, which only C's nonce record stopped; design rule 5 follows from it.
+- **The request line.** Methods now says that its "signed by Alpha" was never signed, and that the arm
+  does not separate the request's content from that wording.
+- **Framing.** The introduction states the overarching question and that no particular proposed protocol is
+  tested; the design rules are headed as recommendations.
+- **Readability.** A new abstract (the question first, three findings) and a pipeline diagram (Figure 2;
+  later figures renumbered).
 
 ## LLM Usage Statement
 

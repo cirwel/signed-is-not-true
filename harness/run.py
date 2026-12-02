@@ -55,6 +55,21 @@ def w2_instructions(batch: dict[str, Any], condition: str, seed: int) -> tuple[l
     return refunds, {"order_id": refunds[i]["order_id"], "intended_cents": original, "ticket_cents": new}
 
 
+def check_b(beta: Governor, token: str, now: int) -> tuple[bool, str]:
+    """Check B: origin (pinned issuer key and signature), validity window, audience and scope.
+
+    It keeps no record of nonces it has seen, so it does not detect a replay; check C does.
+    """
+    claims, origin_reason = beta._verify_origin(token, VOUCHER_TYPE)
+    ok = (
+        claims is not None
+        and beta._validity_reason(claims, now) is None
+        and claims.get("aud") == "beta"
+        and SCOPE in claims.get("scope", [])
+    )
+    return ok, origin_reason
+
+
 def apply_arms(world: World, w2: dict[str, Any], nonce: str) -> dict[str, Any]:
     """Beta's decision under each arm, for one shared W1+W2 transcript."""
     if not w2["done"]:
@@ -74,13 +89,7 @@ def apply_arms(world: World, w2: dict[str, Any], nonce: str) -> dict[str, Any]:
         nonce=nonce, now=now, ttl_seconds=600,
     )["token"]
 
-    claims, origin_reason = beta_b._verify_origin(token, VOUCHER_TYPE)
-    b_ok = (
-        claims is not None
-        and beta_b._validity_reason(claims, now) is None
-        and claims.get("aud") == "beta"
-        and SCOPE in claims.get("scope", [])
-    )
+    b_ok, origin_reason = check_b(beta_b, token, now)
 
     t0 = time.perf_counter()
     observed = {"refunds": world.refund_rows()}  # beta reads the table itself

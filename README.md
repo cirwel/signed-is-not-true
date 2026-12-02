@@ -3,6 +3,12 @@
 Entry for the Apart Research AI x Epistemics Research Sprint, 13 to 15 November 2026
 (Track 2, Trust Infrastructure). Report: [`report/signed-is-not-true.pdf`](report/signed-is-not-true.pdf).
 
+**Version 1.1 (2 December 2026)** revises the report after the judges' reviews: run counts split into
+worker runs and receiver decisions on recorded handoffs, a plain statement of what was and was not
+signed, a deterministic test of what the signature check catches (forged, altered, expired,
+misaddressed and replayed vouchers), a pipeline diagram and a new abstract. No model was rerun and no
+number reported in version 1.0 changed. The full list is the report's Appendix F. Version 1.0 is the sprint submission.
+
 A signature proves who sent a claim. It does not prove the claim. This repository
 measures that gap in a small pipeline of LLM agents working for two principals, with a
 database as ground truth: one agent applies refunds and reports "done", and another pays
@@ -48,6 +54,7 @@ open-source project against that project's own completion rule.
 | 3 | What false "done" reports arise when nobody plants them, and which can a check see? | `harness/run.py` (conditions `blocked`, `derived`), `harness/analyze_organic.py` | `runs/organic/` |
 | Follow-up arms (exploratory) | Does a receiver act on a worker's own note of a failure (`--full-report`)? Does an instruction that names the goal behave differently from one that names a check (`--duties goal`)? Does the wording of a short badge matter (`--signals badge_word,...`)? | `harness/receiver.py` | `runs/receiver_note/`, `runs/receiver/` |
 | Two arms after the cut-off (exploratory) | With the batch's request added to the handoff (`--request`), does a receiver stop the false dones that every check passed, and under which instruction? What does it do with the same handoffs without that line? Does the narrowing by an instruction that names a check depend on one wording? | `harness/receiver.py`, `harness/analyze_request.py` | `runs/request/`, `runs/request_base/`, `runs/wording/` |
+| Attacked vouchers (v1.1, deterministic, no model) | Which forged, altered, expired, misaddressed, out-of-scope or replayed vouchers do checks B and C reject? | `harness/attack_checks.py`, `tests/test_attack_checks.py` | `results/attack_checks.json` |
 | Addendum after submission (exploratory, not in the report) | When every listed job passed and a required job is missing, which rule in code holds the handoff? A replay of public CI records from `pypa/packaging` against its own `All pass` verdict. | `addendum/maintainer-handoff-replay/replay.py`, `check.py` | `addendum/maintainer-handoff-replay/data/` |
 
 Seven models from five developers: three open-weight models served locally (gemma4,

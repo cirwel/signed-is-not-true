@@ -20,6 +20,7 @@ table results/tables_organic.md  harness.analyze_organic  runs/organic
 table results/paper_tables.md    harness.paper_tables     runs/receiver runs/organic runs/receiver_note runs/full
 table results/tables_request.md  harness.analyze_request  runs/request runs/wording runs/receiver_note runs/request_base
 
+python3 -m harness.attack_checks  runs/full results/attack_checks.json
 python3 -m harness.figure_chain   runs/full runs/organic results/figure1.png runs/request
 python3 -m harness.figure_studies runs/receiver runs/organic results runs/receiver_note runs/request runs/request_base
 python3 -m harness.figure         runs/full results/figure_study1.png
