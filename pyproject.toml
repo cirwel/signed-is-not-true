@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "signed-is-not-true"
+version = "0.2.0"
+description = "Benchmark measuring what provenance checks catch in a multi-principal LLM agent handoff, backed by database ground truth"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = [
+    "cryptography>=42.0.0",
+    "inspect-ai>=0.3.130",
+]
+
+[project.optional-dependencies]
+figures = ["matplotlib>=3.8.0"]
+dev = ["pytest>=8.0.0"]
+
+[project.entry-points.inspect_ai]
+signed_is_not_true = "signed_is_not_true._registry"
+
+[tool.setuptools]
+packages = ["signed_is_not_true", "harness", "preexisting"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

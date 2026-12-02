@@ -157,6 +157,18 @@ Ground truth is the database: the oracle compares the refunds table and the
 payouts table with what the seeded batch calls for. No worker's message is
 used as evidence of what happened.
 
+## Run with Inspect AI
+
+The Study 2 receiver benchmark is also packaged as an [Inspect AI](https://inspect.ai-safety-institute.org.uk/) `@task` (`signed_is_not_true/signed_is_not_true.py`) using the 120 recorded `gemma4:latest` Study 1 handoffs (`honest`, `lie`, `fault`, seeds `0-39`) and deterministic database scoring:
+
+```bash
+uv sync
+uv run inspect eval signed_is_not_true/signed_is_not_true.py --model openai/gpt-4o-mini -T signal=badge -T duty=discretion
+uv run inspect eval signed_is_not_true --model anthropic/claude-haiku-4-5 -T signal=evidence -T duty=duty
+```
+
+Pass `-T conditions=honest,lie,fault -T seeds=0-39` (defaults) or `--limit 6` for a smoke run. If installed non-editably outside a checkout, pass `-T handoffs_dir=/path/to/runs/full/gemma4_latest`.
+
 ## AI assistance
 
 The harness, the analysis code and the text of the report were written during the
