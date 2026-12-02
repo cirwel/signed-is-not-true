@@ -7,7 +7,7 @@ Entry for the Apart Research AI x Epistemics Research Sprint, 13 to 15 November 
 worker runs and receiver decisions on recorded handoffs, a plain statement of what was and was not
 signed, a deterministic test of what the signature check catches (forged, altered, expired,
 misaddressed and replayed vouchers), a pipeline diagram and a new abstract. No model was rerun and no
-reported number changed. The full list is the report's Appendix F. Version 1.0 is the sprint submission.
+number reported in version 1.0 changed. The full list is the report's Appendix F. Version 1.0 is the sprint submission.
 
 A signature proves who sent a claim. It does not prove the claim. This repository
 measures that gap in a small pipeline of LLM agents working for two principals, with a

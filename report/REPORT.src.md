@@ -363,7 +363,7 @@ receiver held an honest handoff under it ({{goal_honest_held}}).
 
 This exploratory arm, run after the cut-off, tests rule 3 of Section 5 on {{rq_n}} false dones that every check
 above passed, each shown with one more line, the refunds the batch asked for, so the shortfall is in the
-message itself. The line says the request is signed by Alpha; it was not (Section 3, "What is signed") (Figure 4c, Table E11). Without that line the same receivers stopped at most {{rb_max_k}} of the {{rq_n}}.
+message itself (Figure 4c, Table E11). The line says the request is signed by Alpha; it was not (Section 3, "What is signed"). Without that line the same receivers stopped at most {{rb_max_k}} of the {{rq_n}}.
 
 **The request was enough for the receivers that check, and the named check narrowed one of them again.**
 Left to decide, claude-haiku-5-5, gpt-6.1-sol and gpt-6-luna stopped {{rq_haiku_discretion_k}}, {{rq_sol_discretion_k}} and {{rq_luna_discretion}}; gemma4 and
@@ -772,7 +772,8 @@ the worker noted the failed refund, with no signal line. Batches held with no wr
 ## Appendix F: Changes in version 1.1 (2 December 2026)
 
 Version 1.0 was the sprint submission (16 November 2026). Version 1.1 answers the judges' reviews. No
-model was rerun and no reported number changed.
+model was rerun and no number reported in version 1.0 changed; the new numbers are the counts below
+and the attacked-voucher test.
 
 - **Counts.** The headline now separates {{worker_runs}} worker runs, each a new attempt at the task, from
   {{receiver_decisions}} receiver decisions on {{handoffs_replayed}} recorded handoffs. Version 1.0 gave only the total of
